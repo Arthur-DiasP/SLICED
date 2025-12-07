@@ -350,6 +350,38 @@
         </div>
     </div>
 
+    <!-- Script de Proteção de Autenticação -->
+    <script>
+        // Verificar autenticação antes de carregar o dashboard
+        (function() {
+            const isAuthenticated = sessionStorage.getItem('adminAuth');
+            
+            if (!isAuthenticated) {
+                // Redirecionar para a página inicial se não estiver autenticado
+                alert('Acesso negado. Por favor, faça login primeiro.');
+                window.location.href = '/index.html';
+            } else {
+                // Exibir email do admin no título
+                const adminEmail = sessionStorage.getItem('adminEmail');
+                if (adminEmail) {
+                    const adminTitle = document.getElementById('admin-title');
+                    if (adminTitle) {
+                        adminTitle.textContent = adminEmail.split('@')[0];
+                    }
+                }
+            }
+        })();
+
+        // Função de logout (pode ser chamada de um botão se desejar adicionar)
+        function logout() {
+            if (confirm('Deseja realmente sair?')) {
+                sessionStorage.removeItem('adminAuth');
+                sessionStorage.removeItem('adminEmail');
+                window.location.href = '/index.html';
+            }
+        }
+    </script>
+
     <!-- Script Module para Firebase -->
     <script type="module">
         import { db } from '../controle-dados/firebase-config.js';

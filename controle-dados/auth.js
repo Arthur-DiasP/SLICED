@@ -1,21 +1,78 @@
 // auth.js - Sistema de autenticação e cadastro para Sliced
 import { db } from './firebase-config.js';
-import { collection, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+import { collection, addDoc, serverTimestamp, query, where, getDocs } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
 
-// Função de Login (placeholder - pode ser expandida futuramente)
+// Função de Login - Busca usuário no Firestore
 window.handleLogin = async function(event) {
     event.preventDefault();
     
-    const email = document.getElementById('login-email').value;
+    const email = document.getElementById('login-email').value.trim();
     const password = document.getElementById('login-password').value;
     
+    // Validações básicas
+    if (!email || !password) {
+        window.showMessage('Por favor, preencha todos os campos.', 'error');
+        return;
+    }
+    
     try {
-        // Por enquanto, apenas mostra mensagem
-        // Futuramente pode integrar com Firebase Auth
-        window.showMessage('Funcionalidade de login será implementada em breve', 'error');
+        // Mostrar loading
+        const submitBtn = event.target.querySelector('button[type="submit"]');
+        const originalBtnText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<span class="material-symbols-outlined">hourglass_empty</span> Verificando...';
+        submitBtn.disabled = true;
+        
+        // Buscar usuário no Firestore pela coleção SLICED-OFICIAL
+        const q = query(
+            collection(db, 'SLICED-OFICIAL'), 
+            where('emailProfissional', '==', email)
+        );
+        
+        const querySnapshot = await getDocs(q);
+        
+        if (querySnapshot.empty) {
+            // Usuário não encontrado
+            window.showMessage('E-mail não encontrado. Cadastre-se primeiro!', 'error');
+            submitBtn.innerHTML = originalBtnText;
+            submitBtn.disabled = false;
+            return;
+        }
+        
+        // Usuário encontrado
+        let userData = null;
+        let userId = null;
+        
+        querySnapshot.forEach((doc) => {
+            userData = doc.data();
+            userId = doc.id;
+        });
+        
+        // Todos os usuários são aprovados automaticamente
+        // Não há mais verificação de status
+        
+        // Login bem-sucedido - Salvar dados no localStorage
+        localStorage.setItem('sliced_user_id', userId);
+        localStorage.setItem('sliced_user_name', userData.nomeCompleto);
+        localStorage.setItem('sliced_user_email', userData.emailProfissional);
+        localStorage.setItem('sliced_user_type', userData.tipo);
+        localStorage.setItem('sliced_user_logged_in', 'true');
+        
+        // Mostrar mensagem de sucesso
+        window.showMessage('Login realizado com sucesso! Redirecionando...', 'success');
+        
+        // Redirecionar para a página demo após 1.5 segundos
+        setTimeout(() => {
+            window.location.href = '/inicio/demo.html';
+        }, 1500);
+        
     } catch (error) {
         console.error('Erro no login:', error);
         window.showMessage('Erro ao fazer login. Tente novamente.', 'error');
+        
+        // Restaurar botão
+        const submitBtn = event.target.querySelector('button[type="submit"]');
+        submitBtn.innerHTML = '<span class="material-symbols-outlined">login</span> Entrar';
+        submitBtn.disabled = false;
     }
 };
 
@@ -43,6 +100,7 @@ window.handleCadastro = async function(event) {
         }
         
         // Criar objeto de dados do usuário
+        // TODOS os usuários são aprovados automaticamente
         const userData = {
             tipo: tipo,
             nomeCompleto: nomeCompleto,
@@ -53,41 +111,25 @@ window.handleCadastro = async function(event) {
             seguidores: seguidores,
             termosAceitos: termosAceitos,
             dataCadastro: serverTimestamp(),
-            status: (tipo === 'Afiliado' || seguidores >= 10000) ? 'aprovado' : 'em_analise'
+            status: 'aprovado' // Todos aprovados automaticamente
         };
         
         // Salvar no Firestore
         const docRef = await addDoc(collection(db, 'SLICED-OFICIAL'), userData);
         console.log('Cadastro criado com ID:', docRef.id);
         
-        // Salvar nome no localStorage para usar na página demo
+        // Salvar dados no localStorage
+        localStorage.setItem('sliced_user_id', docRef.id);
         localStorage.setItem('sliced_user_name', nomeCompleto);
+        localStorage.setItem('sliced_user_email', emailProfissional);
+        localStorage.setItem('sliced_user_type', tipo);
+        localStorage.setItem('sliced_user_logged_in', 'true');
         
-        // Verificar critérios de aprovação
-        // Afiliados são sempre aprovados para demo
-        // Influencers precisam de 10k+ seguidores
-        const isAfiliado = tipo === 'Afiliado';
-        const isInfluencerQualificado = tipo === 'Influencer' && seguidores >= 10000;
-        
-        if (isAfiliado || isInfluencerQualificado) {
-            // Redirecionar para demo.html
-            window.showMessage('Cadastro realizado com sucesso! Redirecionando...', 'success');
-            setTimeout(() => {
-                window.location.href = '/inicio/demo.html';
-            }, 2000);
-        } else {
-            // Mostrar mensagem personalizada para influencers com menos de 10k
-            window.showMessage(
-                `Cadastro realizado com sucesso! A equipe Sliced entrará em contato em até 24 horas através do WhatsApp ${whatsapp} para analisar sua candidatura. Obrigado pelo interesse!`,
-                'success'
-            );
-            
-            // Limpar formulário após 5 segundos
-            setTimeout(() => {
-                document.getElementById('cadastro-form').querySelector('form').reset();
-                window.hideMessage();
-            }, 5000);
-        }
+        // TODOS os usuários são redirecionados para a demo
+        window.showMessage('Cadastro realizado com sucesso! Redirecionando...', 'success');
+        setTimeout(() => {
+            window.location.href = '/inicio/demo.html';
+        }, 2000);
         
     } catch (error) {
         console.error('Erro ao cadastrar:', error);

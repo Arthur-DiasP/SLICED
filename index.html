@@ -18,7 +18,7 @@
 
     <link rel="stylesheet" href="/inicio/style.css">
     <title>Sliced - O Novo Padrão de Integridade em Apostas</title>
-     <link rel="icon" href="/img/LOGO-SLICED.png" type="image/png">
+    <link rel="icon" href="/img/LOGO-SLICED.png" type="image/png">
 </head>
 
 <body>
@@ -186,7 +186,7 @@
                             </div>
                         </div>
 
-                        <a class='cta-button cta-button-primary' href='deck-investimento.html'>
+                        <a class='cta-button cta-button-primary' href='/inicio/deck-investimento.html'>
                             <span class="material-symbols-outlined">description</span> Solicitar Deck de Investimento
                         </a>
                     </div>
@@ -388,7 +388,7 @@
                     <h4>Siga-nos</h4>
                     <!-- Substituído Font Awesome por SVGs Inline para manter performance -->
                     <div class="social-icons">
-                        <a href="#" aria-label="Instagram">
+                        <a href="https://www.instagram.com/sliced_oficial/" aria-label="Instagram">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!-- Instagram -->
                                 <path fill="currentColor"
                                     d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z" />
@@ -416,7 +416,40 @@
         </div>
     </footer>
 
+    <!-- Modal de Login -->
+    <div id="loginModal" class="login-modal">
+        <div class="login-modal-content">
+            <span class="login-close">&times;</span>
+            <div class="login-header">
+                <img src="/img/LOGO-SLICED.png" alt="Sliced Logo" class="login-logo">
+                <h2>Acesso Administrativo</h2>
+            </div>
+            <form id="loginForm" class="login-form">
+                <div class="form-group">
+                    <label for="loginEmail">
+                        <span class="material-symbols-outlined">email</span>
+                        E-mail
+                    </label>
+                    <input type="email" id="loginEmail" name="email" required placeholder="Digite seu e-mail">
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">
+                        <span class="material-symbols-outlined">lock</span>
+                        Senha
+                    </label>
+                    <input type="password" id="loginPassword" name="password" required placeholder="Digite sua senha">
+                </div>
+                <div id="loginError" class="login-error"></div>
+                <button type="submit" class="login-submit-btn">
+                    <span class="material-symbols-outlined">login</span>
+                    Entrar
+                </button>
+            </form>
+        </div>
+    </div>
+
     <script src="/inicio/script.js"></script>
+    <script src="/inicio/auth.js"></script>
     <script>
         // Função para copiar chave PIX
         function copyPix() {
